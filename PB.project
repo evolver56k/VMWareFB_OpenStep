@@ -7,14 +7,15 @@ FILESTABLE = {
     OTHER_RESOURCES = (Default.table, Display.modes, Info.rtf);
     OTHER_LIBS = (Indexing_s);
     STRINGS_FILES = (Localizable.strings);
-    TOOLS = (vmwareFB_reloc.tproj);
+    CLASSES = (VMWareFBMain.m);
+    TOOLS = (VMWareFB.tproj);
     SUBPROJECTS = ();
 };
 BUNDLE_EXTENSION = config;
 LINKEROPTIONS = "";
 DOCEXTENSIONS = ();
 PROJECTTYPE = Bundle;
-PROJECTVERSION = 1.1;
+PROJECTVERSION = 1.5.3;
 LOCALIZABLE_FILES = {
     Info.rtf;
     Localizable.strings;

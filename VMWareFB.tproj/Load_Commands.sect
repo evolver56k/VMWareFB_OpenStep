@@ -1,0 +1,5 @@
+# 
+# VMWareFB Display Driver Load Commands
+# This driver must be wired down.
+#
+WIRE

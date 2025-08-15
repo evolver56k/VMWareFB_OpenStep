@@ -1,2 +1,49 @@
--include $(LOCALMAKEFILEDIR)/Makefile.local_postamble
-include /NextDeveloper/Makefiles/driverkit/Makefile.bundle_postamble
+#
+# VMWareFB Driver Postamble - Cross-Platform Build Rules
+#
+
+# Post-build: Move files from Resources to bundle root (drivers don't use Resources folder)
+move_resources:
+	@if [ -d "$(PRODUCT)/Resources" ]; then \
+		echo "Moving files from Resources to bundle root..."; \
+		mv "$(PRODUCT)/Resources"/* "$(PRODUCT)/"; \
+		rmdir "$(PRODUCT)/Resources"; \
+		echo "Moved files to bundle root"; \
+	fi
+
+# Keep the :: version for manual invocation
+after_build:: move_resources
+
+# Cross-platform build target
+build_driver:: detect_platform
+	@echo "Building VMWareFB driver for $(PLATFORM)..."
+	@if [ "$(PLATFORM)" = "nextstep33" ]; then \
+		echo "Using NeXTSTEP 3.3 build system"; \
+	elif [ "$(PLATFORM)" = "rhapsody" ]; then \
+		echo "Using Rhapsody/Darwin build system"; \
+	fi
+
+# Install target with platform detection
+install_driver:: all
+	@echo "Installing VMWareFB driver..."
+	@$(MKDIRS) $(DSTROOT)$(COMPAT_INSTALLDIR)
+	@if [ -f "$(PRODUCT)" ]; then \
+		$(CP) $(PRODUCT) $(DSTROOT)$(COMPAT_INSTALLDIR)/; \
+		echo "Driver installed to $(COMPAT_INSTALLDIR)"; \
+	else \
+		echo "Error: Driver binary not found"; \
+		exit 1; \
+	fi
+
+# Clean platform detection (separate target to avoid conflicts)
+clean_platform:
+	@$(RM) -f .platform
+
+# Show platform info
+platform_info::
+	@echo "Current platform: $(PLATFORM)"
+	@echo "Bundle extension: $(COMPAT_BUNDLE_EXTENSION)"
+	@echo "Install directory: $(COMPAT_INSTALLDIR)"
+	@echo "Compiler flags: $(COMPAT_CFLAGS)"
+
+.PHONY: detect_platform build_driver install_driver platform_info clean_platform

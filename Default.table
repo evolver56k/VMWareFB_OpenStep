@@ -1,7 +1,7 @@
 "Title" = "VMWare FB Adapter";
 "Bus Type" = "PCI";
 "Family" = "Display";
-"Version" = "1.00";
+"Version" = "1.5.3";
 "Auto Detect IDs" = "0x040515ad 0x071015ad";
 "Instance" = "0";
 "Driver Name" = "VMWareFB";
@@ -11,6 +11,9 @@
 "Memory Maps" = "0xd0000000-0xd0ffffff 0xa0000-0xbffff 0xc0000-0xcffff";
 "VGA Memory Maps" = "0xa0000-0xbffff 0xc0000-0xcffff";
 "Display Mode" = "Height: 768 Width: 1024 Refresh: 60Hz ColorSpace: RGB:888/32";
-"VMWare Acceleration" = "None";
-"VMWare Acceleration Values" = "None Default Cursor";
+"VMWare Acceleration" = "Cursor";
+"VMWare Acceleration Values" = "None FIFO Cursor Both";
+"Debug" = "no";
+"Verbose" = "no";
 
+"Server Name" = "VMWareFB";

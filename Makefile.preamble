@@ -1,7 +1,13 @@
-INSTALL_EXAMPLE = YES
+#
+# VMWareFB Driver Preamble - Rhapsody Configuration
+#
 
-LOCALMAKEFILEDIR = /LocalDeveloper/Makefiles/driverkit
-LOCALMAKEFILE = Makefile.local_preamble
--include $(LOCALMAKEFILEDIR)/$(LOCALMAKEFILE)
+# Architecture settings
+INCLUDED_ARCHS = i386
 
-BUNDLE_EXTENSION = config
+# Bundle settings  
+NEXTSTEP_INSTALLDIR = $(NEXT_ROOT)/private/Drivers
+OTHER_CFLAGS = -Wno-format -DDRIVER_PRIVATE -I./VMWareFB.tproj
+
+# Add move_resources to the build process
+AFTER_BUILD += move_resources

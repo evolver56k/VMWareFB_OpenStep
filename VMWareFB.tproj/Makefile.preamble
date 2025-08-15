@@ -1,0 +1,41 @@
+#
+# VMWareFB Kernel Driver Preamble  
+# Rhapsody Configuration
+#
+
+# Override tool.make with kernelserver.make for Rhapsody
+MAKEFILEDIR = $(MAKEFILEPATH)/pb_makefiles
+MAKEFILE = kernelserver.make
+
+# Architecture settings
+INCLUDED_ARCHS = i386
+
+# Rhapsody kernel compilation flags
+RHAPSODY_KERNEL_CFLAGS = -Wno-format -DDRIVER_PRIVATE -DKERNEL -D_KERNEL -DMACH_USER_API -DRHAPSODY_BUILD
+
+# Framework-based header paths for Rhapsody
+SYSTEM_FRAMEWORK = $(NEXT_ROOT)$(SYSTEM_LIBRARY_DIR)/Frameworks/System.framework
+KERNEL_HEADERS = $(SYSTEM_FRAMEWORK)/PrivateHeaders
+KERNEL_HEADERS_INCLUDES = -I$(KERNEL_HEADERS) \
+                          -I$(KERNEL_HEADERS)/ansi \
+                          -I$(KERNEL_HEADERS)/bsd \
+                          -I$(SYSTEM_FRAMEWORK)/PrivateHeaders/machdep
+
+# Driver-specific flags
+DRIVER_CFLAGS = -DKERNEL_SERVER_INSTANCE=$(NAME)_instance
+VMWARE_CFLAGS = -DVMWARE_FB_DRIVER=1 -DVGA_DRIVER=1
+
+# Combine all flags
+OTHER_CFLAGS = $(RHAPSODY_KERNEL_CFLAGS) $(KERNEL_HEADERS_INCLUDES) $(DRIVER_CFLAGS) $(VMWARE_CFLAGS)
+
+# Load commands section file
+LOAD_SECTION = Load_Commands.sect
+
+# Kernel server settings
+KERNEL_SERVER_INSTANCE = $(NAME)_instance
+PROJTYPE = KernelServerProjectType
+
+# Override product location to put in bundle root instead of Resources
+PRODUCT = ../VMWareFB.config/$(NAME)_reloc
+
+# Note: Will override KL_LDFLAGS_NAME in postamble to use shorter server name

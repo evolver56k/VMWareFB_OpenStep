@@ -19,8 +19,8 @@
 /*
  * Return the VMWare SVGA ID using the given index and value ports.
  */
-+ (uint32) getVMWareSVGAIDAtIndexRegister: (uint16)indexRegister 
-														valueRegister: (uint16)valueRegister
++ (uint32) getVMWareSVGAIDAtIndexRegister: (uint16)indexRegister
+                            valueRegister: (uint16)valueRegister
 {
 	return VMXGetVMwareSvgaId(indexRegister, valueRegister);
 }

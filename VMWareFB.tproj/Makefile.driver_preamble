@@ -1,0 +1,42 @@
+#
+# VMWareFB Driver-Specific Preamble
+# Provides compatibility layer between NeXTSTEP 3.3 and Rhapsody driver builds
+#
+
+# Include platform detection from parent
+-include ../.platform
+
+# Driver Kit compatibility settings
+ifeq "$(PLATFORM)" "nextstep33"
+    # NeXTSTEP 3.3 DriverKit configuration
+    MAKEFILEDIR = /NextDeveloper/Makefiles/driverkit
+    MAKEFILE = Makefile.main_driver
+    
+    # Local makefile overrides for NeXTSTEP 3.3
+    LOCALMAKEFILEDIR = /LocalDeveloper/Makefiles/driverkit
+    LOCALMAKEFILE = Makefile.local_preamble
+    
+else
+    # Rhapsody DriverKit configuration  
+    MAKEFILEDIR = $(MAKEFILEPATH)/pb_makefiles
+    MAKEFILE = kernelserver.make
+    
+    # Local makefile overrides for Rhapsody
+    LOCALMAKEFILEDIR = $(LOCAL_DEVELOPER_DIR)/Makefiles/driverkit
+    LOCALMAKEFILE = Makefile.local_preamble
+    
+endif
+
+# Try to include local overrides
+-include $(LOCALMAKEFILEDIR)/$(LOCALMAKEFILE)
+
+# Cross-platform bundle extension
+BUNDLE_EXTENSION = config
+
+# Cross-platform driver installation settings
+ifeq "$(PLATFORM)" "nextstep33"
+INSTALL_EXAMPLE = YES
+DRIVER_INSTALLDIR = /usr/Devices
+else
+DRIVER_INSTALLDIR = $(NEXT_ROOT)/private/Drivers
+endif

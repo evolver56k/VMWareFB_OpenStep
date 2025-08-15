@@ -2,7 +2,7 @@
 #define VMWARE_H
 
 #import <driverkit/generalFuncs.h>
-#import <driverkit/i386/ioPorts.h>
+#include "ioports_compat.h"
 
 #include "svga_reg.h"
 #include "svga_limits.h"
@@ -31,7 +31,7 @@ extern CARD32 vmwareReadReg(uint16 indexReg, uint16 valueReg, int index);
 
 extern void vmwareWriteReg(uint16 indexReg, uint16 valueReg, int index, CARD32 value);
 
-extern void vmwareWriteWordToFIFO(CARD32* vmwareFIFO, uint16 indexReg, uint16 valueReg, CARD32 value);
+extern void vmwareWriteWordToFIFO(volatile CARD32* vmwareFIFO, uint16 indexReg, uint16 valueReg, CARD32 value);
 
 extern uint32 VMXGetVMwareSvgaId(uint16 indexReg, uint16 valueReg);
 

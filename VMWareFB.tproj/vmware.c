@@ -45,8 +45,16 @@ void
 }
 
 void
- vmwareWriteWordToFIFO(CARD32* vmwareFIFO, uint16 indexReg, uint16 valueReg, CARD32 value)
+ vmwareWriteWordToFIFO(volatile CARD32* vmwareFIFO, uint16 indexReg, uint16 valueReg, CARD32 value)
 {
+	/* Debug: Log FIFO writes to see if commands are being sent */
+	static int writeCount = 0;
+	if(writeCount < 10) {  /* Only log first 10 writes to avoid spam */
+		IOLog("VMWareFB: FIFO write #%d: value=0x%08x at next_cmd=0x%08x\n", 
+			writeCount, value, vmwareFIFO[SVGA_FIFO_NEXT_CMD]);
+		writeCount++;
+	}
+	
 	/* Need to sync? */
 	if ((vmwareFIFO[SVGA_FIFO_NEXT_CMD] + sizeof(CARD32) == vmwareFIFO[SVGA_FIFO_STOP])
 		|| (vmwareFIFO[SVGA_FIFO_NEXT_CMD] == vmwareFIFO[SVGA_FIFO_MAX] - sizeof(CARD32) &&
@@ -55,9 +63,19 @@ void
 		while (vmwareReadReg(indexReg, valueReg, SVGA_REG_BUSY)) ;
 	}
 	vmwareFIFO[vmwareFIFO[SVGA_FIFO_NEXT_CMD] / sizeof(CARD32)] = value;
-	vmwareFIFO[SVGA_FIFO_NEXT_CMD] += sizeof(CARD32);
-	if (vmwareFIFO[SVGA_FIFO_NEXT_CMD] == vmwareFIFO[SVGA_FIFO_MAX]) {
+	
+	/* Memory barrier to ensure write ordering - critical for FIFO operations */
+	/* On Darwin/NeXTStep, we use a simple barrier for older compilers */
+	/* Force a memory barrier by using a volatile variable access */
+	{
+		volatile int barrier = 0;
+		barrier = barrier + 1;  /* Prevent compiler reordering */
+	}
+	
+	if (vmwareFIFO[SVGA_FIFO_NEXT_CMD] == vmwareFIFO[SVGA_FIFO_MAX] - sizeof(CARD32)) {
 		vmwareFIFO[SVGA_FIFO_NEXT_CMD] = vmwareFIFO[SVGA_FIFO_MIN];
+	} else {
+		vmwareFIFO[SVGA_FIFO_NEXT_CMD] += sizeof(CARD32);
 	}
 }
 

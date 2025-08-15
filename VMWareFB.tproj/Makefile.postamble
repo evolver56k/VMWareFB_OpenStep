@@ -1,0 +1,85 @@
+#
+# VMWareFB Driver Postamble
+# Cross-platform build and installation rules
+#
+
+# Revert to full server name - investigate why it's truncating
+KL_LDFLAGS_NAME = -n VMWareFB
+
+# Include platform detection
+-include ../.platform
+
+# Cross-platform debug target
+debug_driver:: 
+	@echo "Platform: $(PLATFORM)"
+	@echo "Makefile Dir: $(MAKEFILEDIR)"
+	@echo "Makefile: $(MAKEFILE)"
+	@echo "Compiler Flags: $(OTHER_CFLAGS)"
+	@echo "Product: $(PRODUCT)"
+	@echo "Load Section: $(LOAD_SECTION)"
+
+# Ensure Load_Commands.sect exists
+$(LOAD_SECTION):
+	@if [ ! -f "$(LOAD_SECTION)" ]; then \
+		echo "Creating default Load_Commands.sect"; \
+		echo "# VMWareFB Load Commands" > $(LOAD_SECTION); \
+		echo "# This driver must be wired down" >> $(LOAD_SECTION); \
+		echo "WIRE" >> $(LOAD_SECTION); \
+	fi
+
+# Pre-build setup
+before_build:: $(LOAD_SECTION)
+	@echo "Building VMWareFB kernel driver for $(PLATFORM)..."
+
+# Post-build validation
+after_build::
+	@if [ -f "$(PRODUCT)" ]; then \
+		echo "Successfully built $(PRODUCT)"; \
+		file "$(PRODUCT)"; \
+	else \
+		echo "Error: Failed to build driver"; \
+		exit 1; \
+	fi
+
+# Installation with platform-specific paths
+install_driver:: all
+	@echo "Installing VMWareFB driver..."
+	@$(MKDIRS) $(DSTROOT)$(DRIVER_INSTALLDIR)
+	@if [ -f "$(PRODUCT)" ]; then \
+		$(CP) $(PRODUCT) $(DSTROOT)$(DRIVER_INSTALLDIR)/; \
+		echo "Driver installed to $(DRIVER_INSTALLDIR)"; \
+	fi
+	@if [ -d "$(PRODUCT_ROOT)" ]; then \
+		$(CP) -r $(PRODUCT_ROOT) $(DSTROOT)$(DRIVER_INSTALLDIR)/; \
+		echo "Driver bundle installed to $(DRIVER_INSTALLDIR)"; \
+	fi
+
+# Test build without installation
+test_build:: all
+	@echo "Test build completed successfully"
+	@echo "Product: $(PRODUCT)"
+	@if [ -f "$(PRODUCT)" ]; then \
+		ls -la "$(PRODUCT)"; \
+	fi
+
+# Create .config bundle for Configure.app compatibility  
+bundle:
+	@if [ -f "../$(NAME)_reloc" ]; then \
+		echo "Creating $(NAME).config bundle..."; \
+		$(MKDIRS) "../$(NAME).config"; \
+		$(CP) "../$(NAME)_reloc" "../$(NAME).config/$(NAME)_reloc"; \
+		if [ -f "Default.table" ]; then \
+			$(CP) "Default.table" "../$(NAME).config/"; \
+		fi; \
+		if [ -f "Display.modes" ]; then \
+			$(CP) "Display.modes" "../$(NAME).config/"; \
+		fi; \
+		if [ -d "../English.lproj" ]; then \
+			$(CP) -r "../English.lproj" "../$(NAME).config/"; \
+		fi; \
+		echo "Created $(NAME).config bundle with _reloc file"; \
+	else \
+		echo "Error: $(NAME)_reloc not found. Run 'make all' first."; \
+	fi
+
+.PHONY: debug_driver install_driver test_build bundle
